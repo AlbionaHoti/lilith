@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lilith Preferences</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body class="settings-body">
+    <main class="settings-window">
+      <aside class="settings-sidebar" aria-label="Preferences sections">
+        <div class="settings-mark" aria-hidden="true">
+          <span></span>
+        </div>
+        <p class="settings-eyebrow">Lilith</p>
+        <h1>Preferences</h1>
+        <p class="settings-sidebar-copy">Local voice, calm timer, clean notes.</p>
+        <button class="settings-tab" type="button" data-settings-tab="preferences" data-active="true">Preferences</button>
+        <button class="settings-tab" type="button" data-settings-tab="about">About</button>
+      </aside>
+
+      <section class="settings-content" data-settings-panel="preferences">
+        <div class="settings-hero">
+          <p>Local setup</p>
+          <h2>Tune Lilith before she listens.</h2>
+        </div>
+
+        <div class="settings-card settings-card-key">
+          <div class="settings-row settings-pick-row">
+            <span>
+              OpenAI API key
+              <small>Stored only on this Mac. Used by the local Realtime bridge.</small>
+            </span>
+            <button type="button" data-save-openai-key>Save key</button>
+          </div>
+          <input class="settings-secret" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..." data-openai-key>
+          <p class="settings-value" data-openai-key-status>Checking local key...</p>
+        </div>
+
+        <div class="settings-card">
+          <label class="settings-row">
+            <span>
+              HUD transparency
+              <small>Lets desktop apps show through the floating HUD. Timer numbers stay crisp.</small>
+            </span>
+            <strong data-opacity-value>76%</strong>
+          </label>
+          <input class="settings-range" type="range" min="0.02" max="1" step="0.01" data-setting="hudOpacity">
+        </div>
+
+        <div class="settings-card">
+          <div class="settings-row settings-pick-row">
+            <span>
+              Background image
+              <small>Choose a local image for the timer card.</small>
+            </span>
+            <div>
+              <button type="button" data-pick-background>Select</button>
+              <button type="button" data-clear-background>Clear</button>
+            </div>
+          </div>
+          <input type="file" accept="image/png,image/jpeg,image/webp" data-background-file hidden>
+          <p class="settings-value" data-background-name>No image selected</p>
+        </div>
+
+        <div class="settings-card">
+          <div class="settings-row settings-pick-row">
+            <span>
+              Mind map save folder
+              <small>Local destination for saved canvas notes.</small>
+            </span>
+            <button type="button" data-pick-mind-map-directory>Select</button>
+          </div>
+          <p class="settings-value" data-mind-map-directory>No folder selected</p>
+        </div>
+      </section>
+
+      <section class="settings-content settings-about-panel" data-settings-panel="about" hidden>
+        <div class="settings-app-icon" aria-hidden="true">
+          <span></span>
+        </div>
+        <h1>Lilith</h1>
+        <p>Audio-first focus timer and thought trace.</p>
+        <button class="settings-twitter" type="button" data-open-twitter aria-label="Open Twitter profile for albicodes">Twitter @albicodes</button>
+      </section>
+    </main>
+
+    <script type="module" src="/settings.js"></script>
+  </body>
+</html>

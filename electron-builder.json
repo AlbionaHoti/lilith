@@ -1,0 +1,38 @@
+{
+  "appId": "dev.albicodes.lilith",
+  "productName": "Lilith",
+  "asar": false,
+  "npmRebuild": false,
+  "directories": {
+    "output": "release"
+  },
+  "afterPack": "scripts/sign-local-mac-app.cjs",
+  "files": [
+    "dist/**/*",
+    "public/**/*",
+    "package.json"
+  ],
+  "mac": {
+    "category": "public.app-category.productivity",
+    "hardenedRuntime": false,
+    "identity": null,
+    "target": [
+      "dir"
+    ]
+  },
+  "dmg": {
+    "artifactName": "Lilith-${version}-${arch}.${ext}",
+    "contents": [
+      {
+        "x": 130,
+        "y": 220
+      },
+      {
+        "x": 410,
+        "y": 220,
+        "type": "link",
+        "path": "/Applications"
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "private-coach",
+  "productName": "Lilith",
+  "version": "0.1.0",
+  "description": "Local-first realtime audio companion for focus, learning, and thought traces.",
+  "author": "albicodes",
+  "private": true,
+  "main": "dist/main.js",
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build && node dist/server.js",
+    "desktop": "npm run build && electron .",
+    "build": "tsc -p tsconfig.json && cp dist/client.js public/client.js && cp dist/settings.js public/settings.js && cp dist/trace.js public/trace.js",
+    "pack:mac": "npm run build && electron-builder --mac dir --config electron-builder.json",
+    "dist:mac": "npm run build && electron-builder --mac dmg --config electron-builder.json",
+    "dist:mac:prod": "npm run build && electron-builder --mac dmg --config electron-builder.production.json",
+    "start": "node dist/server.js",
+    "check": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.2",
+    "electron": "^39.2.7",
+    "electron-builder": "^26.8.1",
+    "typescript": "^5.7.3"
+  }
+}

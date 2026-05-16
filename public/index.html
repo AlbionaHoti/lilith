@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lilith</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="kicker">Lilith · Internal</p>
+          <h1>Debug Bench</h1>
+        </div>
+        <div class="status-pill" aria-live="polite">
+          <span class="status-dot" data-status-dot data-status="idle"></span>
+          <span data-status>Ready</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="panel session-panel" aria-labelledby="session-title">
+          <div class="section-head">
+            <p class="kicker">Realtime Ear</p>
+          <h2 id="session-title">Voice</h2>
+          </div>
+
+          <div class="audio-orb" aria-hidden="true">
+            <div class="audio-orb-core"></div>
+            <div class="audio-bars">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <div class="button-row">
+            <button class="primary-action" type="button" data-start>
+              <span>●</span>
+              Start
+            </button>
+            <button class="danger-action" type="button" data-stop disabled>
+              <span>■</span>
+              Stop
+            </button>
+          </div>
+
+          <div class="toggle-card">
+            <label class="switch">
+              <input type="checkbox" data-interrupt checked>
+              <span></span>
+            </label>
+            <div>
+              <strong>Interrupts</strong>
+              <p>Armed for weak claims, proof gaps, and lazy framing.</p>
+            </div>
+          </div>
+
+          <div class="toggle-card">
+            <label class="switch">
+              <input type="checkbox" data-laptop-audio>
+              <span></span>
+            </label>
+            <div>
+              <strong>System audio</strong>
+              <p data-soundscape>Armed: mic + room</p>
+            </div>
+          </div>
+
+          <div class="mode-grid" aria-label="Lilith mode">
+            <button type="button" data-mode="sharpen">Sharpen</button>
+            <button type="button" data-mode="challenge">Debate</button>
+            <button type="button" data-mode="story">Story</button>
+            <button type="button" data-mode="revenue">Revenue</button>
+            <button type="button" data-mode="listen">Listen</button>
+          </div>
+        </section>
+
+        <section class="panel bench-panel" aria-labelledby="bench-title">
+          <div class="section-head bench-head">
+            <div>
+              <p class="kicker">Manual Test Surface</p>
+              <h2 id="bench-title">Not the Trace Vault</h2>
+            </div>
+            <div class="bench-mark">Claim → Pressure → Card</div>
+          </div>
+
+          <label class="field-block">
+            <span>Source context</span>
+            <textarea data-source rows="3" placeholder="Article, clip, conversation, or idea you are reacting to"></textarea>
+          </label>
+
+          <label class="field-block thought-field">
+            <span>Raw thought</span>
+            <textarea data-thought rows="5" placeholder="Type a thought, or use voice. Ask for challenge, hook, story, revenue, or a sharper line."></textarea>
+          </label>
+
+          <div class="submit-row">
+            <button class="secondary-action compact-send" type="button" data-submit>
+              <span>↵</span>
+              Send to Lilith
+            </button>
+            <div class="output-actions">
+              <button type="button" data-export>Export</button>
+              <button type="button" data-export-map>Mind Map</button>
+              <button type="button" data-clear>Clear</button>
+            </div>
+          </div>
+
+          <div class="cards-header">
+            <p class="kicker">Cards</p>
+            <span>small, sharp, reusable</span>
+          </div>
+          <div class="card-grid" data-cards></div>
+        </section>
+
+        <aside class="panel dossier-panel" aria-labelledby="memory-title">
+          <div class="section-head">
+            <p class="kicker">Long Game</p>
+            <h2 id="memory-title">Memory</h2>
+          </div>
+
+          <label class="field-block compact-field">
+            <span>Quarter goal</span>
+            <input type="text" data-quarter-goal>
+          </label>
+
+          <label class="field-block compact-field">
+            <span>Projects</span>
+            <textarea data-projects rows="4"></textarea>
+          </label>
+
+          <label class="field-block compact-field">
+            <span>Beliefs</span>
+            <textarea data-beliefs rows="6"></textarea>
+          </label>
+
+          <div class="session-feed">
+            <div class="feed-head">
+              <p class="kicker">Trace</p>
+              <span>session feed</span>
+            </div>
+            <ul data-log></ul>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <audio data-remote-audio autoplay></audio>
+    <script type="module" src="/client.js"></script>
+  </body>
+</html>

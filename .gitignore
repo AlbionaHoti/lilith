@@ -1,0 +1,6 @@
+dist/
+release/
+.env
+.env.local
+node_modules/
+public/client.js

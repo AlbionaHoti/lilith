@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lilith HUD</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body class="hud-body ambient-hud" data-surface="hud">
+    <main class="hud-layer" aria-label="Lilith audio timer HUD" data-open-settings-menu>
+      <section class="hud-shell timer-card" aria-label="Voice timer">
+        <header class="countdown-titlebar" aria-label="Window controls">
+          <div class="countdown-actions">
+            <button class="countdown-icon countdown-mic countdown-mic-start" type="button" data-start aria-label="Start listening" title="Start listening">
+              <svg class="countdown-svg" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"></path>
+                <path d="M5 11a7 7 0 0 0 14 0"></path>
+                <path d="M12 18v3"></path>
+                <path d="M8 21h8"></path>
+              </svg>
+            </button>
+            <button class="countdown-icon countdown-mic countdown-mic-stop" type="button" data-stop disabled aria-label="Stop listening" title="Stop listening">
+              <svg class="countdown-svg" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 3a3 3 0 0 0-3 3v5"></path>
+                <path d="M15 9.5V6a3 3 0 0 0-4.9-2.3"></path>
+                <path d="M5 11a7 7 0 0 0 11.2 5.6"></path>
+                <path d="M19 11a7 7 0 0 1-.9 3.4"></path>
+                <path d="M12 18v3"></path>
+                <path d="M8 21h8"></path>
+                <path d="M4 4l16 16"></path>
+              </svg>
+            </button>
+            <button class="countdown-icon countdown-reset" type="button" data-focus-reset aria-label="Reset focus timer" title="Reset timer">
+              <svg class="countdown-svg" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M3 12a9 9 0 1 0 3-6.7"></path>
+                <path d="M3 4v6h6"></path>
+              </svg>
+            </button>
+            <button class="countdown-icon countdown-timer-cycle" type="button" data-timer-cycle aria-label="Change timer length" title="Change timer length">
+              <svg class="countdown-svg" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 6v6l3 2"></path>
+                <path d="M7 3h10"></path>
+                <path d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"></path>
+              </svg>
+            </button>
+            <a class="countdown-icon countdown-gear" href="/settings.html" target="private-coach-settings" data-open-settings aria-label="Open preferences" title="Preferences">
+              <svg class="countdown-svg" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"></path>
+                <path d="M19.4 15a1.8 1.8 0 0 0 .4 2l.1.1a2.1 2.1 0 0 1-3 3l-.1-.1a1.8 1.8 0 0 0-2-.4 1.8 1.8 0 0 0-1.1 1.6V21a2.1 2.1 0 0 1-4.2 0v-.2a1.8 1.8 0 0 0-1.1-1.6 1.8 1.8 0 0 0-2 .4l-.1.1a2.1 2.1 0 0 1-3-3l.1-.1a1.8 1.8 0 0 0 .4-2 1.8 1.8 0 0 0-1.6-1.1H3a2.1 2.1 0 0 1 0-4.2h.2a1.8 1.8 0 0 0 1.6-1.1 1.8 1.8 0 0 0-.4-2l-.1-.1a2.1 2.1 0 0 1 3-3l.1.1a1.8 1.8 0 0 0 2 .4 1.8 1.8 0 0 0 1.1-1.6V3a2.1 2.1 0 0 1 4.2 0v.2a1.8 1.8 0 0 0 1.1 1.6 1.8 1.8 0 0 0 2-.4l.1-.1a2.1 2.1 0 0 1 3 3l-.1.1a1.8 1.8 0 0 0-.4 2 1.8 1.8 0 0 0 1.6 1.1h.2a2.1 2.1 0 0 1 0 4.2H21a1.8 1.8 0 0 0-1.6 1.3Z"></path>
+              </svg>
+            </a>
+          </div>
+        </header>
+        <button class="countdown-time" type="button" data-focus-toggle aria-label="Start focus timer">
+          <span data-focus-time>25:00</span>
+        </button>
+        <div class="countdown-progress" aria-hidden="true">
+          <span data-focus-progress></span>
+        </div>
+      </section>
+    </main>
+
+    <input type="checkbox" data-interrupt checked hidden>
+    <input type="checkbox" data-laptop-audio checked hidden>
+    <span data-soundscape hidden></span>
+    <audio data-remote-audio autoplay></audio>
+    <script type="module" src="/client.js"></script>
+  </body>
+</html>

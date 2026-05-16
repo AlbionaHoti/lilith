@@ -1,0 +1,43 @@
+{
+  "appId": "dev.albicodes.lilith",
+  "productName": "Lilith",
+  "asar": false,
+  "npmRebuild": false,
+  "directories": {
+    "output": "release"
+  },
+  "files": [
+    "dist/**/*",
+    "public/**/*",
+    "package.json"
+  ],
+  "mac": {
+    "category": "public.app-category.productivity",
+    "hardenedRuntime": true,
+    "entitlements": "build/entitlements.mac.plist",
+    "entitlementsInherit": "build/entitlements.mac.plist",
+    "notarize": true,
+    "target": [
+      "dmg"
+    ],
+    "extendInfo": {
+      "NSMicrophoneUsageDescription": "Lilith uses the microphone only when you start a voice session.",
+      "NSScreenCaptureUsageDescription": "Lilith can request explicit screen or system-audio capture only when you enable system audio mode."
+    }
+  },
+  "dmg": {
+    "artifactName": "Lilith-${version}-${arch}.${ext}",
+    "contents": [
+      {
+        "x": 130,
+        "y": 220
+      },
+      {
+        "x": 410,
+        "y": 220,
+        "type": "link",
+        "path": "/Applications"
+      }
+    ]
+  }
+}

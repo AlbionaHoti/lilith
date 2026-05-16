@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lilith Mind Map</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body class="trace-body mindmap-body" data-surface="trace">
+    <main class="trace-shell mindmap-shell">
+      <header class="trace-hero mindmap-hero">
+        <div>
+          <p class="trace-kicker">Lilith Canvas</p>
+          <h1>Notes + Lines</h1>
+          <p class="trace-subtitle" data-save-state>Simple local notes + lines. Drag them around; Lilith writes one session canvas when the app quits.</p>
+        </div>
+        <div class="trace-actions">
+          <button type="button" data-save-local>Save local</button>
+          <button type="button" data-refresh-trace>Refresh</button>
+          <button type="button" data-reset-layout>Reset layout</button>
+        </div>
+      </header>
+
+      <div class="mindmap-strip" aria-label="Canvas status">
+        <span><strong data-human-count>0</strong> prompts</span>
+        <span><strong data-coach-count>0</strong> Lilith notes</span>
+        <span data-save-folder>No folder set</span>
+      </div>
+
+      <section class="mindmap-board" aria-label="Draggable mind map">
+        <svg class="mindmap-lines" data-map-lines aria-hidden="true"></svg>
+        <div class="trace-empty" data-empty-trace>
+          Start the HUD and speak. Notes and lines will appear here.
+        </div>
+        <div class="mindmap-nodes" data-map-nodes></div>
+      </section>
+    </main>
+
+    <script type="module" src="/trace.js"></script>
+  </body>
+</html>
