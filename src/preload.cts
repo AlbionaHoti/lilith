@@ -28,6 +28,7 @@ contextBridge.exposeInMainWorld("privateCoach", {
   openExternal: (url: string) => ipcRenderer.invoke("private-coach:open-external", url),
   openEventLogFolder: () => ipcRenderer.invoke("private-coach:open-event-log-folder") as Promise<{ directory: string; path: string }>,
   openMindMap: () => ipcRenderer.invoke("private-coach:open-mind-map"),
+  openResearch: () => ipcRenderer.invoke("private-coach:open-research"),
   openSettings: () => ipcRenderer.invoke("private-coach:open-settings"),
   requestMicrophoneAccess: () => ipcRenderer.invoke("private-coach:request-microphone-access") as Promise<boolean>,
   saveMindMap: (payload: { content: string; directory?: string; filenamePrefix?: string }) => ipcRenderer.invoke("private-coach:save-mind-map", payload) as Promise<{ error?: string; ok: boolean; path?: string; reason?: string; skipped?: boolean }>,

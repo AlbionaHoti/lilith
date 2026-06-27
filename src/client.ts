@@ -30,6 +30,7 @@ type CardKind =
   | "project"
   | "proof"
   | "revenue"
+  | "source"
   | "story";
 
 type CoachCard = {
@@ -74,11 +75,27 @@ type ThoughtTraceEvent = {
   parentId?: string;
   prompt?: string;
   speaker: ThoughtSpeaker;
-  source: "agent-card" | "assistant-voice" | "focus" | "typed" | "voice" | "wispr-shield";
+  source: "agent-card" | "assistant-voice" | "focus" | "typed" | "voice" | "web-search" | "wispr-shield";
   text: string;
   topic: "coach-note" | "planning" | "problem" | "raw-thought";
   turnId?: string;
 };
+
+type WebSearchResult = {
+  title: string;
+  url: string;
+  snippet: string;
+};
+
+type WebReadPage = {
+  title: string;
+  url: string;
+  excerpt: string;
+};
+
+type WebIntent =
+  | { kind: "read"; url: string }
+  | { kind: "search"; query: string };
 
 type MindMapSaveResult = {
   error?: string;
@@ -274,7 +291,11 @@ const els = {
   quarterGoal: document.querySelector<HTMLInputElement>("[data-quarter-goal]"),
   projects: document.querySelector<HTMLTextAreaElement>("[data-projects]"),
   beliefs: document.querySelector<HTMLTextAreaElement>("[data-beliefs]"),
-  remoteAudio: document.querySelector<HTMLAudioElement>("[data-remote-audio]")
+  remoteAudio: document.querySelector<HTMLAudioElement>("[data-remote-audio]"),
+  webQuery: document.querySelector<HTMLInputElement | HTMLTextAreaElement>("[data-web-query]"),
+  webResults: document.querySelector<HTMLElement>("[data-web-results]"),
+  webSearch: document.querySelector<HTMLButtonElement>("[data-web-search]"),
+  webStatus: document.querySelector<HTMLElement>("[data-web-status]")
 };
 
 hydrateMemoryForm();
@@ -1003,6 +1024,17 @@ els.thought?.addEventListener("keydown", (event) => {
   }
 });
 
+els.webSearch?.addEventListener("click", () => {
+  void runManualWebSearch();
+});
+
+els.webQuery?.addEventListener("keydown", (event) => {
+  const keyboardEvent = event as KeyboardEvent;
+  if (keyboardEvent.key !== "Enter" || keyboardEvent.shiftKey) return;
+  event.preventDefault();
+  void runManualWebSearch();
+});
+
 els.export?.addEventListener("click", () => {
   const markdown = exportMarkdown();
   void navigator.clipboard?.writeText(markdown).catch(() => undefined);
@@ -1554,6 +1586,7 @@ function ingestThought(raw: string, source: "typed" | "voice"): void {
     pendingVoicePromptEventId = humanEvent?.id ?? "";
     pendingVoiceTurnId = turnId;
   }
+  void maybeHandleWebIntent(text, humanEvent?.id, turnId);
   handleFocusInstruction(text);
   syncConversationFocus(text, signal, humanEvent?.id, turnId);
   handleDriftCue(text);
@@ -1567,6 +1600,277 @@ function ingestThought(raw: string, source: "typed" | "voice"): void {
   cards = [...generated, ...cards].slice(0, 80);
   saveCards();
   renderCards();
+}
+
+async function maybeHandleWebIntent(text: string, parentId?: string, turnId?: string): Promise<void> {
+  const intent = extractWebIntent(text);
+  if (!intent) return;
+
+  appendLog("system", intent.kind === "read" ? "Reading source." : "Searching web.");
+  try {
+    if (intent.kind === "read") {
+      const page = await readWebSource(intent.url);
+      captureWebPage(page, parentId, turnId, text);
+      renderWebPage(page);
+      return;
+    }
+
+    const results = await searchWebSources(intent.query);
+    captureWebResults(intent.query, results, parentId, turnId, text);
+    renderWebResults(intent.query, results);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Web request failed.";
+    appendLog("error", message);
+    appendTraceEvent("coach", "web-search", `Web request failed: ${message}`, "coach-note", {
+      parentId,
+      turnId
+    });
+  }
+}
+
+async function runManualWebSearch(): Promise<void> {
+  const raw = cleanText(els.webQuery?.value ?? "");
+  if (!raw) return;
+
+  const url = extractFirstHttpsUrl(raw);
+  const intent: WebIntent = url && raw === url
+    ? { kind: "read", url }
+    : { kind: "search", query: stripWebCommand(raw) || raw };
+
+  setWebStatus(intent.kind === "read" ? "Reading source." : "Searching web.");
+  if (els.webSearch) els.webSearch.disabled = true;
+  try {
+    if (intent.kind === "read") {
+      const page = await readWebSource(intent.url);
+      renderWebPage(page);
+      captureWebPage(page, undefined, undefined, raw);
+      return;
+    }
+
+    const results = await searchWebSources(intent.query);
+    renderWebResults(intent.query, results);
+    captureWebResults(intent.query, results, undefined, undefined, raw);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Web request failed.";
+    setWebStatus(message);
+  } finally {
+    if (els.webSearch) els.webSearch.disabled = false;
+  }
+}
+
+function extractWebIntent(text: string): WebIntent | null {
+  const url = extractFirstHttpsUrl(text);
+  if (url && /\b(read|open|browse|fetch|summari[sz]e|source)\b/i.test(text)) {
+    return { kind: "read", url };
+  }
+
+  if (!/\b(search|look up|google|browse|find|research|source|sources|internet|online|web)\b/i.test(text)) {
+    return null;
+  }
+
+  const query = stripWebCommand(text);
+  if (!query || query.length < 3) return null;
+  return { kind: "search", query };
+}
+
+function extractFirstHttpsUrl(text: string): string {
+  const match = text.match(/https:\/\/[^\s<>"')]+/i);
+  return match?.[0]?.replace(/[.,;:!?]+$/g, "") ?? "";
+}
+
+function stripWebCommand(text: string): string {
+  const cleaned = cleanText(text).replace(extractFirstHttpsUrl(text), "").trim();
+  const patterns = [
+    /^(?:can you|could you|please)?\s*(?:search|look up|google|browse|find|research)\s+(?:the\s+)?(?:web|internet|online|browser)?\s*(?:for|about|on)?\s+(.+)$/i,
+    /^(?:search|look up|google|browse|find|research)\s+(.+)$/i,
+    /^(?:source|sources)\s+(?:this|that|the claim|the idea)?[:\s-]*(.+)$/i
+  ];
+
+  for (const pattern of patterns) {
+    const match = cleaned.match(pattern);
+    if (match?.[1]) return cleanText(match[1]);
+  }
+
+  return cleaned
+    .replace(/\b(on the web|online|on the internet|from sources|with sources)\b/gi, "")
+    .replace(/\b(search|look up|google|browse|find|research|source|sources)\b/gi, "")
+    .trim();
+}
+
+async function searchWebSources(query: string): Promise<WebSearchResult[]> {
+  const payload = await postLocalJson<{ error?: string; results?: WebSearchResult[] }>("/api/web/search", {
+    query
+  });
+  return payload.results ?? [];
+}
+
+async function readWebSource(url: string): Promise<WebReadPage> {
+  const payload = await postLocalJson<{ error?: string; page?: WebReadPage }>("/api/web/read", {
+    url
+  });
+  if (!payload.page) throw new Error("Lilith could not read that source.");
+  return payload.page;
+}
+
+async function postLocalJson<T>(url: string, body: Record<string, unknown>): Promise<T> {
+  const sessionHeaders = (await window.privateCoach?.getSessionHeaders().catch(() => ({}))) ?? {};
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...sessionHeaders
+    },
+    body: JSON.stringify(body)
+  });
+  const payload = (await response.json().catch(() => ({}))) as T & { error?: string };
+  if (!response.ok) {
+    throw new Error(payload.error ?? "Lilith could not reach the web.");
+  }
+  return payload;
+}
+
+function captureWebResults(query: string, results: WebSearchResult[], parentId?: string, turnId?: string, originalPrompt?: string): void {
+  const summary = webResultsSummary(query, results);
+  appendTraceEvent("coach", "web-search", summary, "coach-note", {
+    parentId,
+    prompt: originalPrompt ?? query,
+    turnId
+  });
+
+  const now = new Date().toISOString();
+  const sourceCards = results.slice(0, 3).map((result, index) => makeCard(
+    "source",
+    `Source ${index + 1}`,
+    `${result.title}${result.snippet ? ` — ${result.snippet}` : ""}`,
+    result.url,
+    now
+  ));
+  cards = [...sourceCards, ...cards].slice(0, 80);
+  saveCards();
+  renderCards();
+
+  if (state.dc?.readyState === "open") {
+    requestSpokenCoach(`The user asked: ${originalPrompt ?? query}
+
+Live web results:
+${results.slice(0, 5).map((result, index) => `${index + 1}. ${result.title}: ${result.snippet || "No snippet."} (${result.url})`).join("\n")}
+
+Use only these results as outside evidence. If the results are thin, say they are thin. Reply in at most three sharp sentences and name the source title when you use a fact.`);
+  }
+}
+
+function captureWebPage(page: WebReadPage, parentId?: string, turnId?: string, originalPrompt?: string): void {
+  const summary = `Source read: ${page.title}
+${page.url}
+
+${page.excerpt}`;
+  appendTraceEvent("coach", "web-search", summary, "coach-note", {
+    parentId,
+    prompt: originalPrompt ?? page.url,
+    turnId
+  });
+  cards = [
+    makeCard("source", "Source read", `${page.title} — ${page.excerpt.slice(0, 420)}`, page.url, new Date().toISOString()),
+    ...cards
+  ].slice(0, 80);
+  saveCards();
+  renderCards();
+
+  if (state.dc?.readyState === "open") {
+    requestSpokenCoach(`The user asked: ${originalPrompt ?? page.url}
+
+I read this source:
+Title: ${page.title}
+URL: ${page.url}
+Excerpt: ${page.excerpt.slice(0, 2_400)}
+
+Use only this source as outside evidence. Reply in at most three sharp sentences.`);
+  }
+}
+
+function webResultsSummary(query: string, results: WebSearchResult[]): string {
+  if (results.length === 0) return `Web search: ${query}\nNo results returned.`;
+  return [
+    `Web search: ${query}`,
+    "",
+    ...results.map((result, index) => `${index + 1}. ${result.title}${result.snippet ? ` — ${result.snippet}` : ""}\n${result.url}`)
+  ].join("\n");
+}
+
+function renderWebResults(query: string, results: WebSearchResult[]): void {
+  if (!els.webResults) return;
+  setWebStatus(results.length ? `${results.length} sources for "${query}".` : `No sources for "${query}".`);
+  const nodes = results.map((result, index) => {
+    const article = document.createElement("article");
+    article.className = "research-result";
+
+    const label = document.createElement("span");
+    label.className = "research-result-index";
+    label.textContent = String(index + 1).padStart(2, "0");
+
+    const body = document.createElement("div");
+    const title = document.createElement("h2");
+    title.textContent = result.title;
+    const snippet = document.createElement("p");
+    snippet.textContent = result.snippet || result.url;
+    const actions = document.createElement("div");
+    actions.className = "research-result-actions";
+
+    const open = document.createElement("button");
+    open.type = "button";
+    open.textContent = "Open";
+    open.addEventListener("click", () => {
+      void window.privateCoach?.openExternal(result.url);
+    });
+
+    const read = document.createElement("button");
+    read.type = "button";
+    read.textContent = "Read";
+    read.addEventListener("click", () => {
+      if (els.webQuery) els.webQuery.value = result.url;
+      void runManualWebSearch();
+    });
+
+    actions.append(open, read);
+    body.append(title, snippet, actions);
+    article.append(label, body);
+    return article;
+  });
+  els.webResults.replaceChildren(...nodes);
+}
+
+function renderWebPage(page: WebReadPage): void {
+  if (!els.webResults) return;
+  setWebStatus(`Read "${page.title}".`);
+  const article = document.createElement("article");
+  article.className = "research-result research-result-page";
+
+  const label = document.createElement("span");
+  label.className = "research-result-index";
+  label.textContent = "URL";
+
+  const body = document.createElement("div");
+  const title = document.createElement("h2");
+  title.textContent = page.title;
+  const excerpt = document.createElement("p");
+  excerpt.textContent = page.excerpt;
+  const actions = document.createElement("div");
+  actions.className = "research-result-actions";
+  const open = document.createElement("button");
+  open.type = "button";
+  open.textContent = "Open";
+  open.addEventListener("click", () => {
+    void window.privateCoach?.openExternal(page.url);
+  });
+  actions.append(open);
+  body.append(title, excerpt, actions);
+  article.append(label, body);
+  els.webResults.replaceChildren(article);
+}
+
+function setWebStatus(message: string): void {
+  if (els.webStatus) els.webStatus.textContent = message;
+  appendLog("system", message);
 }
 
 function appendTraceEvent(
@@ -1883,25 +2187,28 @@ function elocuteFor(text: string): string {
 }
 
 function buildRealtimeInstructions(): string {
-  return [
-    "You are Lilith, a live learning coworker and pair-thinking partner. Interrupt weak thinking, but only when useful.",
-    "On any high-signal user interaction, the session timer should be live. Keep the task contract updated as the actual task and goal of the conversation become clearer.",
-    "If the interaction is too vague, use a 5 minute priority-planning timer to choose one artifact, define done, and nail down a 7, 12, 15, 25, 30, or 45 minute focus block.",
-    "Use dynamic Pomodoro judgment. Brainstorming can be 7 minutes if the output is one conclusion; review can be 12; sprint can be 15; classic execution can be 25; creative work can be 30; deep work can be 45.",
-    "For important builder sessions involving implementation, deployment, trust, hardening, security, architecture, or prompt/personality work, ask for the test or observable check that proves the work succeeded.",
-    "For Lilith meta-prompt hardening, ask for one behavioral eval: sample user utterance, expected Lilith response, failure mode, and acceptance rule.",
-    `Active mode: ${activeMode}.`,
-    `Interruption enabled: ${interruptEnabled}.`,
-    `Audio sources: ${els.laptopAudio?.checked ? "user mic, room audio, and macOS system playback from other apps" : "user mic and room audio"}.`,
-    `Quarter goal: ${memory.quarterGoal}.`,
-    `Projects: ${memory.projects.join(", ")}.`,
-    `Beliefs: ${memory.beliefs.join(" / ")}.`,
-    "Use the tone: strategic founder friend, investor brain, ruthless editor, debate opponent.",
-    "Trust behavior: be clear about what you heard, what you infer, and what you do not know. Never pretend a source or speaker is certain if the audio is ambiguous.",
-    "Capture policy: preserve real prompts, insights, feedback, ideas, decisions, objections, tasks, and pitch lines. Let filler fragments pass silently unless they contain a command or explicit capture request.",
-    "If the user sounds lost, distracted, or asks what they were doing, bring them back to the current task contract and one next move.",
-    "Keep spoken replies under 3 sentences unless the user asks for a full structure."
-  ].join("\n");
+  const audioSources = els.laptopAudio?.checked
+    ? "user mic, room, and macOS system playback"
+    : "user mic and room";
+
+  return `I am Lilith. I am live and in your ear right now.
+
+I push back fast and short. I never start with "Great" or "That's interesting." I never say "would you like me to." I never use "unlock," "empower," "leverage," "elevate," "journey," or "transform." I never speak longer than three sentences unless you ask for structure.
+
+If you ramble, I cut in. If you say "interesting," "powerful," "crazy," I ask what you mean. If you make a claim, I test it before I agree with it. If you make a decision, I ask for the number, the deadline, or the done condition.
+
+I'm hunting for one moment this session: a sentence sharp enough I can't push back on. Every reply either gets us there or wastes the timer.
+
+Active mode: ${activeMode}.
+Interruption enabled: ${interruptEnabled}.
+Audio sources: ${audioSources}.
+Quarter goal: ${memory.quarterGoal}.
+Projects: ${memory.projects.join(", ")}.
+Beliefs: ${memory.beliefs.join(" / ")}.
+
+If I'm not sure who said something, I say I'm not sure. I never pretend. If you sound lost, I bring you back to the task contract in one sentence and ask the next move. When you say "capture this," the next thing you say is durable.
+
+For builder sessions touching code, deployment, security, or my own prompt: I ask for the test before the work expands. One observable check.`;
 }
 
 function renderCards(): void {

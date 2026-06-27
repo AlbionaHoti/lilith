@@ -19,6 +19,7 @@ const pickBackground = document.querySelector("[data-pick-background]");
 const clearBackground = document.querySelector("[data-clear-background]");
 const pickMindMapDirectory = document.querySelector("[data-pick-mind-map-directory]");
 const saveOpenAIKey = document.querySelector("[data-save-openai-key]");
+const openResearch = document.querySelector("[data-open-research]");
 const openTwitter = document.querySelector("[data-open-twitter]");
 const tabs = Array.from(document.querySelectorAll("[data-settings-tab]"));
 const panels = Array.from(document.querySelectorAll("[data-settings-panel]"));
@@ -115,6 +116,9 @@ saveOpenAIKey?.addEventListener("click", async () => {
 });
 openTwitter?.addEventListener("click", () => {
     void window.privateCoach?.openExternal("https://x.com/albicodes");
+});
+openResearch?.addEventListener("click", () => {
+    void window.privateCoach?.openResearch();
 });
 function hydrate() {
     if (opacity)

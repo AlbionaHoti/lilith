@@ -32,6 +32,10 @@ body {
   font-family: "Avenir Next", "Neue Haas Grotesk Text", "Helvetica Neue", sans-serif;
 }
 
+.research-body {
+  min-height: 100vh;
+}
+
 button,
 input,
 textarea {
@@ -174,6 +178,133 @@ h2 {
   grid-template-columns: minmax(280px, 360px) minmax(440px, 1fr) minmax(300px, 380px);
   gap: 16px;
   align-items: start;
+}
+
+.research-shell {
+  position: relative;
+  width: min(1120px, calc(100vw - 32px));
+  margin: 0 auto;
+  padding: 24px 0 34px;
+}
+
+.research-hero {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.research-console {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+  background:
+    linear-gradient(90deg, rgba(128, 215, 232, 0.08), transparent 34%),
+    linear-gradient(180deg, rgba(29, 29, 20, 0.96), rgba(11, 12, 9, 0.98));
+  box-shadow: var(--shadow);
+}
+
+.research-search {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.research-search span {
+  color: var(--paper-dim);
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.research-search input {
+  min-height: 48px;
+  padding: 0 14px;
+  font-size: 1.02rem;
+}
+
+.research-submit {
+  min-width: 120px;
+  min-height: 48px;
+}
+
+.research-status {
+  min-height: 30px;
+  padding: 12px 2px 0;
+  color: var(--paper-dim);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.research-results {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.research-result {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 14px;
+  border: 1px solid rgba(244, 234, 215, 0.16);
+  border-radius: 8px;
+  padding: 14px;
+  background:
+    linear-gradient(90deg, rgba(166, 241, 108, 0.055), transparent 42%),
+    rgba(9, 10, 8, 0.9);
+}
+
+.research-result-index {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(128, 215, 232, 0.28);
+  border-radius: 8px;
+  color: var(--cyan);
+  font-family: "DIN Condensed", "Avenir Next Condensed", sans-serif;
+  font-size: 1.04rem;
+  font-weight: 900;
+}
+
+.research-result h2 {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: clamp(1.05rem, 2vw, 1.45rem);
+  line-height: 1.05;
+}
+
+.research-result p {
+  margin: 0;
+  color: var(--paper-dim);
+  line-height: 1.5;
+}
+
+.research-result-page p {
+  white-space: pre-wrap;
+}
+
+.research-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.research-result-actions button {
+  min-width: 76px;
+  min-height: 34px;
+  padding: 0 12px;
+  color: var(--coal);
+  border-color: rgba(166, 241, 108, 0.48);
+  background: var(--mint);
+  font-weight: 900;
 }
 
 .panel {
@@ -3001,8 +3132,19 @@ h2 {
   }
 
   .topbar,
+  .research-hero,
   .workspace {
     display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .research-shell {
+    width: min(100vw - 20px, 680px);
+    padding-top: 12px;
+  }
+
+  .research-console,
+  .research-result {
     grid-template-columns: 1fr;
   }
 

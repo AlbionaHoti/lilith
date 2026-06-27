@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lilith Browser</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body class="research-body" data-surface="research">
+    <div class="grain" aria-hidden="true"></div>
+    <main class="research-shell" aria-label="Lilith Browser">
+      <header class="research-hero">
+        <div>
+          <p class="kicker">Lilith · Browser</p>
+          <h1>Sources</h1>
+        </div>
+        <div class="status-pill" aria-live="polite">
+          <span class="status-dot" data-status-dot data-status="idle"></span>
+          <span data-status>Ready</span>
+        </div>
+      </header>
+
+      <section class="research-console" aria-label="Search">
+        <label class="research-search">
+          <span>Search or URL</span>
+          <input data-web-query type="text" placeholder="search the web or paste https://">
+        </label>
+        <button class="primary-action research-submit" type="button" data-web-search>Search</button>
+      </section>
+
+      <section class="research-status" aria-live="polite" data-web-status></section>
+      <section class="research-results" aria-label="Sources" data-web-results></section>
+    </main>
+
+    <script type="module" src="/client.js"></script>
+  </body>
+</html>

@@ -19,6 +19,7 @@ let userConfigDir = "";
 let hudWindow: BrowserWindow | null = null;
 let settingsWindow: BrowserWindow | null = null;
 let traceWindow: BrowserWindow | null = null;
+let researchWindow: BrowserWindow | null = null;
 let serverProcess: ChildProcess | null = null;
 let tray: Tray | null = null;
 let isQuitting = false;
@@ -315,6 +316,12 @@ function createTray(): void {
       }
     },
     {
+      label: "Open Browser",
+      click: () => {
+        openResearchWindow();
+      }
+    },
+    {
       label: "Open Debug Bench",
       click: () => {
         const fullWindow = new BrowserWindow({
@@ -366,6 +373,13 @@ function createApplicationMenu(): void {
           accelerator: "CommandOrControl+Shift+T",
           click: () => {
             openTraceWindow();
+          }
+        },
+        {
+          label: "Browser",
+          accelerator: "CommandOrControl+Shift+B",
+          click: () => {
+            openResearchWindow();
           }
         },
         {
@@ -428,6 +442,44 @@ function openTraceWindow(): void {
   });
 }
 
+function openResearchWindow(): void {
+  if (researchWindow && !researchWindow.isDestroyed()) {
+    researchWindow.show();
+    researchWindow.focus();
+    return;
+  }
+
+  researchWindow = new BrowserWindow({
+    width: 980,
+    height: 760,
+    minWidth: 760,
+    minHeight: 560,
+    title: "Lilith Browser",
+    backgroundColor: "#11130d",
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      preload: preloadPath,
+      sandbox: true
+    }
+  });
+
+  researchWindow.webContents.setWindowOpenHandler((details) => {
+    if (details.url.startsWith("https://")) {
+      void shell.openExternal(details.url);
+    }
+    return { action: "deny" };
+  });
+  researchWindow.loadURL(`${baseUrl}/research.html`);
+  researchWindow.once("ready-to-show", () => {
+    researchWindow?.show();
+    researchWindow?.focus();
+  });
+  researchWindow.on("closed", () => {
+    researchWindow = null;
+  });
+}
+
 function openSettingsWindow(): void {
   if (settingsWindow && !settingsWindow.isDestroyed()) {
     settingsWindow.show();
@@ -467,6 +519,10 @@ function registerIpcHandlers(): void {
 
   ipcMain.handle("private-coach:open-mind-map", () => {
     openTraceWindow();
+  });
+
+  ipcMain.handle("private-coach:open-research", () => {
+    openResearchWindow();
   });
 
   ipcMain.handle("private-coach:get-session-headers", () => ({

@@ -15,6 +15,7 @@ declare global {
       openExternal: (url: string) => Promise<void>;
       openEventLogFolder: () => Promise<{ directory: string; path: string }>;
       openMindMap: () => Promise<void>;
+      openResearch: () => Promise<void>;
       openSettings: () => Promise<void>;
       requestMicrophoneAccess: () => Promise<boolean>;
       saveMindMap: (payload: { content: string; directory?: string; filenamePrefix?: string }) => Promise<{ error?: string; ok: boolean; path?: string; reason?: string; skipped?: boolean }>;
